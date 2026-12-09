@@ -3,7 +3,23 @@ from fastapi import FastAPI
 import models  # Register every SQLAlchemy model before configuring mappers.
 from routes.account_routes import router as accounts_router
 
-app = FastAPI(title="MyTravels API", version="0.1.0")
+
+tags_metadata = [
+    {
+        "name": "accounts",
+        "description": "Operaciones CRUD para las cuentas de los usuarios.",
+    }
+]
+
+app = FastAPI(
+    title="MyTravels API",
+    description="API para gestionar viajes y cuentas de MyTravels.",
+    version="0.1.0",
+    openapi_tags=tags_metadata,
+    docs_url="/docs",
+    redoc_url="/redoc",
+    openapi_url="/openapi.json",
+)
 app.include_router(accounts_router)
 
 
