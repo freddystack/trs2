@@ -1,4 +1,3 @@
-
 from sqlalchemy import String, Enum as SQLAlchemyEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from db_context import Base
@@ -34,12 +33,11 @@ class Trip(Base):
         back_populates="trips"
     )
     user_interactions: Mapped[list["UserTripInteraction"]] = relationship(
-        back_populates="trip", 
+        back_populates="trip",
         cascade="all, delete-orphan")
     comments: Mapped[list["Comment"]] = relationship(
-        back_populates="trips", 
+        back_populates="trips",
         cascade="all, delete-orphan")
     files: Mapped[list["TripFile"]] = relationship(
-        back_populates="trips", 
+        back_populates="trips",
         cascade="all, delete-orphan")
-  

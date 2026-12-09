@@ -7,6 +7,13 @@ load_dotenv()
 
 DATABASE_URL = os.getenv("CONNECTION_STRING")
 
+if DATABASE_URL and "postgresql+psycopg2://" in DATABASE_URL:
+    DATABASE_URL = DATABASE_URL.replace(
+        "postgresql+psycopg2://",
+        "postgresql+psycopg://",
+        1,
+    )
+
 engine = create_engine(DATABASE_URL)
 
 SessionLocal = sessionmaker(

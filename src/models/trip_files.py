@@ -27,8 +27,8 @@ class TripFile(Base):
         back_populates="trip_files"
     )
     comments: Mapped[list["Comment"]] = relationship(
-        back_populates="trip_files", 
+        back_populates="trip_files",
         cascade="all, delete-orphan")
     user_interactions: Mapped[list["UserTripInteraction"]] = relationship(
-        back_populates="trip_files", 
+        back_populates="trip_files",
         cascade="all, delete-orphan")

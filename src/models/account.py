@@ -25,14 +25,14 @@ class Account(Base):
         default=States.ACTIVE,
         nullable=False
     )
-    
+
     #? relationships
     trips: Mapped[list["Trip"]] = relationship(
-        back_populates="account", 
+        back_populates="account",
         cascade="all, delete-orphan")
     followers: Mapped[list["Follower"]] = relationship(
-        back_populates="account", 
+        back_populates="account",
         cascade="all, delete-orphan")
     followings: Mapped[list["Following"]] = relationship(
-        back_populates="account", 
+        back_populates="account",
         cascade="all, delete-orphan")
