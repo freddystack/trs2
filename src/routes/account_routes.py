@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
+from base_respose import BaseResponse
 from db_context import SessionLocal
 from handlers.account_handler import (
     create_account,
@@ -22,7 +23,7 @@ def get_db():
         db.close()
 
 
-@router.post("", response_model=AccountResponse, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=BaseResponse[bool])
 def create(payload: AccountCreate, db: Session = Depends(get_db)):
     return create_account(db, payload)
 

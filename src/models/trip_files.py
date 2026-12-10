@@ -24,11 +24,5 @@ class TripFile(Base):
         ForeignKey("trips.id")
     )
     trip: Mapped["Trip"] = relationship(
-        back_populates="trip_files"
+        back_populates="files"
     )
-    comments: Mapped[list["Comment"]] = relationship(
-        back_populates="trip_files",
-        cascade="all, delete-orphan")
-    user_interactions: Mapped[list["UserTripInteraction"]] = relationship(
-        back_populates="trip_files",
-        cascade="all, delete-orphan")

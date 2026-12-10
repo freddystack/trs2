@@ -18,9 +18,7 @@ class AccountBase(BaseModel):
     city: str = Field(min_length=1, max_length=150)
     email: str = Field(min_length=1, max_length=150)
     mobile: str = Field(min_length=1, max_length=150)
-    email_verified: bool = False
     avatar_image: str = Field(default="", max_length=150)
-    state: StateSchema = StateSchema.ACTIVE
 
 
 class AccountCreate(AccountBase):

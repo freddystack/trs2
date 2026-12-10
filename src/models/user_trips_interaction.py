@@ -29,7 +29,7 @@ class UserTripInteraction(Base):
         ForeignKey("trips.id")
     )
     trip: Mapped["Trip"] = relationship(
-        back_populates="user_trips_interactions"
+        back_populates="user_interactions"
     )
-    
-    
+
+

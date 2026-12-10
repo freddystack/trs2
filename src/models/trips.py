@@ -36,8 +36,8 @@ class Trip(Base):
         back_populates="trip",
         cascade="all, delete-orphan")
     comments: Mapped[list["Comment"]] = relationship(
-        back_populates="trips",
+        back_populates="trip",
         cascade="all, delete-orphan")
     files: Mapped[list["TripFile"]] = relationship(
-        back_populates="trips",
+        back_populates="trip",
         cascade="all, delete-orphan")

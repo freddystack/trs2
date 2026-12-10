@@ -5,6 +5,7 @@ from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from base_respose import BaseResponse
 from enums.global_enums import States
 from models.account import Account
 from schemas.account_schema import AccountCreate, AccountUpdate, StateSchema
@@ -36,7 +37,7 @@ def _serialize_account(account: Account) -> dict:
     }
 
 
-def create_account(db: Session, payload: AccountCreate) -> dict:
+def create_account(db: Session, payload: AccountCreate) -> BaseResponse[bool]:
     now = _now_iso()
     account = Account(
         user_name=payload.user_name,
@@ -45,27 +46,26 @@ def create_account(db: Session, payload: AccountCreate) -> dict:
         city=payload.city,
         email=payload.email,
         mobile=payload.mobile,
-        email_verified=payload.email_verified,
+        email_verified=False,
         password=payload.password,
         avatar_image=payload.avatar_image,
         created_at=now,
         updated_at=now,
         deleted_at="",
-        state=_database_state(payload.state),
+        state=States.ACTIVE,
     )
 
     db.add(account)
     try:
         db.commit()
         db.refresh(account)
-    except IntegrityError:
+    except IntegrityError as e:
+        print(f"IntegrityError: {e.orig}")
         db.rollback()
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="user_name, email or mobile already exists",
-        )
+        return BaseResponse(success=False, data=False, message="user_name, email or mobile already exists", status=status.HTTP_409_CONFLICT)
+        
 
-    return _serialize_account(account)
+    return BaseResponse(success=True, data=True, message="Account created successfully", status=status.HTTP_201_CREATED)
 
 
 def list_accounts(db: Session, skip: int, limit: int, include_deleted: bool) -> list[dict]:

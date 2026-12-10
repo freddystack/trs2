@@ -30,3 +30,6 @@ class Comment(Base):
     user_interactions: Mapped[list["UserCommentInteraction"]] = relationship(
         back_populates="comment", 
         cascade="all, delete-orphan")
+    comment_files: Mapped[list["CommentFile"]] = relationship(
+        back_populates="comment",
+        cascade="all, delete-orphan")

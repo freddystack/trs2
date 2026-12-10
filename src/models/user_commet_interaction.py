@@ -28,6 +28,5 @@ class UserCommentInteraction(Base):
         ForeignKey("comments.id")
     )
     comment: Mapped["Comment"] = relationship(
-        back_populates="user_comment_interactions"
+        back_populates="user_interactions"
     )
-    

@@ -1,3 +1,15 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from models.trips import Trip
+    from models.followers import Follower
+    from models.followings import Following
+    from models.comments import Comment
+    from models.user_commet_interaction import UserCommentInteraction
+    from models.user_trips_interaction import UserTripInteraction
+
 from sqlalchemy import String, Enum as SQLAlchemyEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from db_context import Base
@@ -35,4 +47,13 @@ class Account(Base):
         cascade="all, delete-orphan")
     followings: Mapped[list["Following"]] = relationship(
         back_populates="account",
+        cascade="all, delete-orphan")
+    comments: Mapped[list["Comment"]] = relationship(
+        back_populates="by_account",
+        cascade="all, delete-orphan")
+    user_comment_interactions: Mapped[list["UserCommentInteraction"]] = relationship(
+        back_populates="by_account",
+        cascade="all, delete-orphan")
+    user_trips_interactions: Mapped[list["UserTripInteraction"]] = relationship(
+        back_populates="by_account",
         cascade="all, delete-orphan")
