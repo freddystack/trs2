@@ -2,6 +2,7 @@ from fastapi import FastAPI
 
 import models  # Register every SQLAlchemy model before configuring mappers.
 from routes.account_routes import router as accounts_router
+from routes.trip_routes import router as trips_router
 
 
 tags_metadata = [
@@ -21,6 +22,7 @@ app = FastAPI(
     openapi_url="/openapi.json",
 )
 app.include_router(accounts_router)
+app.include_router(trips_router)
 
 
 def main() -> None:

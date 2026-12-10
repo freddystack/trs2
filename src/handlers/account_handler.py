@@ -1,10 +1,11 @@
 from datetime import datetime, timezone
 
 from fastapi import HTTPException, status
-from sqlalchemy import or_
+from sqlalchemy import func, or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from base_pagination_response import BasePaginationResponse
 from base_respose import BaseResponse
 from enums.global_enums import States
 from models.account import Account
@@ -68,26 +69,59 @@ def create_account(db: Session, payload: AccountCreate) -> BaseResponse[bool]:
     return BaseResponse(success=True, data=True, message="Account created successfully", status=status.HTTP_201_CREATED)
 
 
-def list_accounts(db: Session, skip: int, limit: int, include_deleted: bool) -> list[dict]:
+def list_accounts(db: Session, skip: int, limit: int, include_deleted: bool) -> BaseResponse[BasePaginationResponse[dict]]:
     query = db.query(Account)
     if not include_deleted:
         query = query.filter(or_(Account.deleted_at == "", Account.deleted_at.is_(None)))
 
+    total_items = query.with_entities(func.count()).scalar() or 0
     accounts = query.offset(skip).limit(limit).all()
-    return [_serialize_account(account) for account in accounts]
+    results = [_serialize_account(account) for account in accounts]
+    total_pages = (total_items + limit - 1) // limit if total_items else 0
+    current_page = (skip // limit) + 1
+
+    pagination = BasePaginationResponse[dict](
+        current_page=current_page,
+        total_pages=total_pages,
+        page_size=limit,
+        total_items=total_items,
+        results=results,
+    )
+
+    return BaseResponse(
+        status=status.HTTP_200_OK,
+        message="Accounts retrieved successfully",
+        success=True,
+        data=pagination,
+    )
 
 
 def get_account(db: Session, account_id: int) -> dict:
     account = db.get(Account, account_id)
     if account is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Account not found")
-    return _serialize_account(account)
+        return BaseResponse(
+            status=status.HTTP_404_NOT_FOUND,
+            message="Account not found",
+            success=False,
+            data=None,
+        )
+    return BaseResponse(
+        status=status.HTTP_200_OK,
+        message="Account retrieved successfully",
+        success=True,
+        data=_serialize_account(account),
+    )
 
 
 def update_account(db: Session, account_id: int, payload: AccountUpdate) -> dict:
     account = db.get(Account, account_id)
     if account is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Account not found")
+        return BaseResponse(
+            status=status.HTTP_404_NOT_FOUND,
+            message="Account not found",
+            success=False,
+            data=False,
+        )
 
     changes = payload.model_dump(exclude_unset=True)
     if "state" in changes:
@@ -103,25 +137,47 @@ def update_account(db: Session, account_id: int, payload: AccountUpdate) -> dict
         db.refresh(account)
     except IntegrityError:
         db.rollback()
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="user_name, email or mobile already exists",
+        return BaseResponse(
+            status=status.HTTP_409_CONFLICT,
+            message="user_name, email or mobile already exists",
+            success=False,
+            data=False,
         )
 
-    return _serialize_account(account)
+    return BaseResponse(
+        status=status.HTTP_200_OK,
+        message="Account updated successfully",
+        success=True,
+        data=True,
+    )
 
 
 def delete_account(db: Session, account_id: int) -> dict:
     account = db.get(Account, account_id)
     if account is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Account not found")
+        return BaseResponse(
+            status=status.HTTP_404_NOT_FOUND,
+            message="Account not found",
+            success=False,
+            data=False,
+        )
 
     if account.deleted_at:
-        return _serialize_account(account)
+        return BaseResponse(
+            status=status.HTTP_200_OK,
+            message="Account already deleted",
+            success=True,
+            data=True,
+        )
 
     account.deleted_at = _now_iso()
     account.updated_at = account.deleted_at
     account.state = States.INACTIVE
     db.commit()
     db.refresh(account)
-    return _serialize_account(account)
+    return BaseResponse(
+        status=status.HTTP_200_OK,
+        message="Account deleted successfully",
+        success=True,
+        data=True,
+    )
