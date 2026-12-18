@@ -13,6 +13,5 @@ wheels/
 .env
 .env.*
 !.env.example
-!.env
 firebase-service-account.json
 *firebase-adminsdk*.json
