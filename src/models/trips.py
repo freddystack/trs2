@@ -12,7 +12,7 @@ class Trip(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     country: Mapped[str] = mapped_column(String(150))
     city: Mapped[str] = mapped_column(String(150))
-    address: Mapped[str] = mapped_column(String(150))
+    address: Mapped[str] = mapped_column(String(450))
     latitude: Mapped[str] = mapped_column(String(150))
     longitude: Mapped[str] = mapped_column(String(150))
     arrival_date: Mapped[str] = mapped_column(String(150))
@@ -24,6 +24,7 @@ class Trip(Base):
     )
     shared_real_time_location: Mapped[bool] = mapped_column(default=False)
     hidden: Mapped[bool] = mapped_column(default=False)
+    description: Mapped[str] = mapped_column(String(150), nullable=True)
 
     #? relationships
     account_id: Mapped[int] = mapped_column(

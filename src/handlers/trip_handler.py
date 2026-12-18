@@ -8,10 +8,12 @@ from sqlalchemy.orm import Session
 from base_pagination_response import BasePaginationResponse
 from base_respose import BaseResponse
 from enums.global_enums import States, TransportTypes
+from helpers.base64Helper import convert_base64_to_file
 from models.account import Account
 from models.trips import Trip
 from schemas.account_schema import AccountCreate, AccountUpdate, StateSchema
-from schemas.trip_schema import TripCreate
+from schemas.trip_schema import TripCreate, TripUpdate
+from services.firebase_storage_service import upload_media
 
 
 def _now_iso() -> str:
@@ -36,6 +38,7 @@ def _serialize_trip(trip: Trip) -> dict:
         "shared_real_time_location": trip.shared_real_time_location,
         "hidden": trip.hidden,
         "account_id": trip.account_id,
+        "description": trip.description,
     }
 
 
@@ -58,6 +61,7 @@ def create_trip(db: Session, payload: TripCreate) -> BaseResponse[bool]:
         hidden=payload.hidden,
         transport_type=_database_transport_type(payload.transport_type),
         account_id=payload.account_id,
+        description=payload.description,
     )
 
     db.add(trip)
@@ -73,20 +77,28 @@ def create_trip(db: Session, payload: TripCreate) -> BaseResponse[bool]:
 
     return BaseResponse(success=True, data=trip_id, message="Trip created successfully", status=status.HTTP_201_CREATED)
 
-def list_trips(db: Session, skip: int, limit: int, account_id: int) -> BaseResponse[BasePaginationResponse[dict]]:
+def list_trips(db: Session, skip: int, limit: int, account_id: int, paginate: bool) -> BaseResponse[BasePaginationResponse[dict]]:
     query = db.query(Trip).filter(Trip.account_id == account_id)
 
-
     total_items = query.with_entities(func.count()).scalar() or 0
-    trips = query.offset(skip).limit(limit).all()
+
+    if paginate:
+        trips = query.offset(skip).limit(limit).all()
+        total_pages = (total_items + limit - 1) // limit if total_items else 0
+        current_page = (skip // limit) + 1
+        page_size = limit
+    else:
+        trips = query.all()
+        total_pages = 1 if total_items else 0
+        current_page = 1
+        page_size = total_items
+
     results = [_serialize_trip(trip) for trip in trips]
-    total_pages = (total_items + limit - 1) // limit if total_items else 0
-    current_page = (skip // limit) + 1
 
     pagination = BasePaginationResponse[dict](
         current_page=current_page,
         total_pages=total_pages,
-        page_size=limit,
+        page_size=page_size,
         total_items=total_items,
         results=results,
     )
@@ -116,28 +128,30 @@ def get_trip(db: Session, trip_id: int) -> dict:
     )
 
 
-def update_account(db: Session, account_id: int, payload: AccountUpdate) -> dict:
-    account = db.get(Account, account_id)
-    if account is None:
+def update_trip(db: Session, trip_id: int, payload: TripUpdate) -> dict:
+    trip = db.get(Trip, trip_id)
+    if trip is None:
         return BaseResponse(
             status=status.HTTP_404_NOT_FOUND,
             message="Trip not found",
             success=False,
             data=False,
         )
+        
+        
 
     changes = payload.model_dump(exclude_unset=True)
     if "state" in changes:
         changes["state"] = _database_state(changes["state"])
 
     for field, value in changes.items():
-        setattr(account, field, value)
+        setattr(trip, field, value)
 
-    account.updated_at = _now_iso()
+    trip.updated_at = _now_iso()
 
     try:
         db.commit()
-        db.refresh(account)
+        db.refresh(trip)
     except IntegrityError:
         db.rollback()
         return BaseResponse(

@@ -3,6 +3,8 @@ from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from helpers.base64Helper import base_64_helper
+
 
 class StateSchema(str, Enum):
     ACTIVE = "active"
@@ -18,7 +20,7 @@ class AccountBase(BaseModel):
     city: str = Field(min_length=1, max_length=150)
     email: str = Field(min_length=1, max_length=150)
     mobile: str = Field(min_length=1, max_length=150)
-    avatar_image: str = Field(default="", max_length=150)
+    avatar_image: base_64_helper | None = None
 
 
 class AccountCreate(AccountBase):
@@ -40,7 +42,6 @@ class AccountUpdate(BaseModel):
 
 class AccountResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-
     id: int
     user_name: str
     full_name: str

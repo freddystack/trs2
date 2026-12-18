@@ -8,6 +8,7 @@ if TYPE_CHECKING:
     from models.followings import Following
     from models.comments import Comment
     from models.user_commet_interaction import UserCommentInteraction
+    from models.user_trip_file_interaction import UserTripFileInteraction
     from models.user_trips_interaction import UserTripInteraction
 
 from sqlalchemy import String, Enum as SQLAlchemyEnum
@@ -55,5 +56,8 @@ class Account(Base):
         back_populates="by_account",
         cascade="all, delete-orphan")
     user_trips_interactions: Mapped[list["UserTripInteraction"]] = relationship(
+        back_populates="by_account",
+        cascade="all, delete-orphan")
+    user_trips_file_interactions: Mapped[list["UserTripFileInteraction"]] = relationship(
         back_populates="by_account",
         cascade="all, delete-orphan")

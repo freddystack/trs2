@@ -12,6 +12,7 @@ from models.trips import Trip
 from models.trip_files import TripFile
 from models.user_commet_interaction import UserCommentInteraction
 from models.user_trips_interaction import UserTripInteraction
+from models.user_trip_file_interaction import UserTripFileInteraction
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

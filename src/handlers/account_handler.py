@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from base_pagination_response import BasePaginationResponse
 from base_respose import BaseResponse
 from enums.global_enums import States
+from helpers.base64Helper import base_64_helper, convert_base64_to_file
 from models.account import Account
 from schemas.account_schema import AccountCreate, AccountUpdate, StateSchema
 
@@ -39,6 +40,11 @@ def _serialize_account(account: Account) -> dict:
 
 
 def create_account(db: Session, payload: AccountCreate) -> BaseResponse[bool]:
+    
+    if payload.avatar_image is not None:
+        avatar_url = convert_base64_to_file(payload.avatar_image)
+        
+        
     now = _now_iso()
     account = Account(
         user_name=payload.user_name,
@@ -49,7 +55,7 @@ def create_account(db: Session, payload: AccountCreate) -> BaseResponse[bool]:
         mobile=payload.mobile,
         email_verified=False,
         password=payload.password,
-        avatar_image=payload.avatar_image,
+        avatar_image=avatar_url if payload.avatar_image is not None else "",
         created_at=now,
         updated_at=now,
         deleted_at="",
