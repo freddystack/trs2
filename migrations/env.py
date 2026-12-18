@@ -1,7 +1,10 @@
+import os
+from pathlib import Path
 from logging.config import fileConfig
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 from alembic import context
+from dotenv import load_dotenv
 from db_context import Base
 from models.account import Account
 from models.comment_files import CommentFile
@@ -17,6 +20,13 @@ from models.user_trip_file_interaction import UserTripFileInteraction
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
+
+# Load the project .env and provide its connection string to Alembic.
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+connection_string = os.getenv("CONNECTION_STRING")
+if not connection_string:
+    raise RuntimeError("CONNECTION_STRING is not set in the project .env file")
+config.set_main_option("sqlalchemy.url", connection_string.replace("%", "%%"))
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
