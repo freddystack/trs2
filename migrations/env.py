@@ -1,10 +1,17 @@
 import os
+import sys
 from pathlib import Path
 from logging.config import fileConfig
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 from alembic import context
 from dotenv import load_dotenv
+
+# The application modules live under src/, while Alembic is configured from
+# the repository root. Add src/ so the migration environment can import models.
+project_root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(project_root / "src"))
+
 from db_context import Base
 from models.account import Account
 from models.comment_files import CommentFile
@@ -22,10 +29,16 @@ from models.user_trip_file_interaction import UserTripFileInteraction
 config = context.config
 
 # Load the project .env and provide its connection string to Alembic.
-load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+load_dotenv(project_root / ".env")
 connection_string = os.getenv("CONNECTION_STRING")
 if not connection_string:
-    raise RuntimeError("CONNECTION_STRING is not set in the project .env file")
+    raise RuntimeError("CONNECTION_STRING environment variable is not set")
+if connection_string.startswith("postgres://"):
+    connection_string = connection_string.replace("postgres://", "postgresql+psycopg://", 1)
+elif connection_string.startswith("postgresql://"):
+    connection_string = connection_string.replace("postgresql://", "postgresql+psycopg://", 1)
+elif connection_string.startswith("postgresql+psycopg2://"):
+    connection_string = connection_string.replace("postgresql+psycopg2://", "postgresql+psycopg://", 1)
 config.set_main_option("sqlalchemy.url", connection_string.replace("%", "%%"))
 
 # Interpret the config file for Python logging.
